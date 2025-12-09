@@ -7,7 +7,7 @@
 .in
 .fi
 ..
-.TH icebreaker 6 "v$VERSION: $VERDATE"
+.TH icebreaker 6 "v@VERSION@: @VERDATE@"
 .SH NAME
 icebreaker - An addictive action-puzzle game for X.
 .SH SYNOPSIS

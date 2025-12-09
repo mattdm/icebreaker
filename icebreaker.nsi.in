@@ -6,11 +6,11 @@
 ; the installer as well as the program itself.
 
 Name "IceBreaker"
-OutFile "icebreaker-%ICEBREAKERVERSION.exe"
+OutFile "icebreaker-@VERSION@.exe"
 
 BrandingText "Install System by Nullsoft"
 
-Icon "../icebreaker_16c.ico"
+Icon "icebreaker_16c.ico"
 WindowIcon on
 BGGradient off
 CRCCheck on
