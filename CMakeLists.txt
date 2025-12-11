@@ -26,8 +26,13 @@ file(TIMESTAMP src/icebreaker.h VERDATE "%d %B %Y" UTC)
 set(VERSION ${PROJECT_VERSION})
 
 # Get the dependency libraries
-find_package(SDL REQUIRED)
-find_package(SDL_mixer REQUIRED)
+find_package(SDL2 2.0.5 CONFIG REQUIRED)
+find_package(SDL2_mixer CONFIG QUIET)
+if(NOT SDL2_mixer_FOUND)
+	include(FindPkgConfig)
+	pkg_search_module(SDL2_mixer SDL2_mixer REQUIRED QUIET IMPORTED_TARGET)
+	add_library(SDL2_mixer::SDL2_mixer ALIAS PkgConfig::SDL2_mixer)
+endif()
 
 # Define the source files
 add_executable(icebreaker WIN32
@@ -67,10 +72,7 @@ if(WIN32)
 endif()
 
 # Link the dependencies
-target_include_directories(icebreaker PRIVATE
-	${SDL_MIXER_INCLUDE_DIRS} ${SDL_INCLUDE_DIRS})
-target_link_libraries(icebreaker PRIVATE
-	${SDL_MIXER_LIBRARIES} ${SDL_LIBRARIES})
+target_link_libraries(icebreaker PRIVATE SDL2::SDL2 SDL2_mixer::SDL2_mixer)
 
 # Define the installation paths
 if(WIN32 OR APPLE OR BEOS)

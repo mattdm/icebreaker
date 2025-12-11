@@ -44,11 +44,32 @@ int pollevent(SDL_Event* e)
 Uint8 getmousestate(int* mx, int* my)
 {
 	Uint8 rc;
-	rc=SDL_GetMouseState(mx, my);
+	int wmx, wmy;
+	rc=SDL_GetMouseState(&wmx, &wmy);
+	SDL_Renderer* renderer = SDL_GetRenderer(window);
+
+	// Adapt coords to renderer scale
+#if SDL_VERSION_ATLEAST(2,0,18)
+	float lmx, lmy;
+
+	SDL_RenderWindowToLogical(renderer, wmx, wmy, &lmx, &lmy);
+
+	*mx = lmx;
+	*my = lmy;
+#else
+	// FIX: this is really ugly, remove when debian ships newer SDL
+	float scaleX, scaleY;
+	SDL_Rect viewRect;
+
+	SDL_RenderGetScale(renderer, &scaleX, &scaleY);
+	SDL_RenderGetViewport(renderer, &viewRect);
+
+	*mx = (wmx / scaleX) - viewRect.x;
+	*my = (wmy / scaleY) - viewRect.y;
+#endif
 
 	if (gameflags.isfullscreen)
 	{
-		*mx -= (FULLWIDTH - WIDTH) / 2;
 		*my -= FULLTOPMARGIN;
 	}
 	
@@ -57,10 +78,28 @@ Uint8 getmousestate(int* mx, int* my)
 
 void jumpmouse(int mx, int my)
 {	
+	int wmx, wmy;
+	SDL_Renderer* renderer = SDL_GetRenderer(window);
+
 	if (gameflags.isfullscreen)
-		SDL_WarpMouse(mx+(FULLWIDTH - WIDTH) / 2,my+FULLTOPMARGIN);
-	else
-		SDL_WarpMouse(mx,my);
+		my+=FULLTOPMARGIN;
+
+	// Adapt coords to renderer scale
+#if SDL_VERSION_ATLEAST(2,0,18)
+	SDL_RenderLogicalToWindow(renderer, mx, my, &wmx, &wmy);
+#else
+	// FIX: this is really ugly, remove when debian ships newer SDL
+	float scaleX, scaleY;
+	SDL_Rect viewRect;
+
+	SDL_RenderGetScale(renderer, &scaleX, &scaleY);
+	SDL_RenderGetViewport(renderer, &viewRect);
+
+	wmx = (mx + viewRect.x) * scaleX;
+	wmy = (my + viewRect.y) * scaleY;
+#endif
+
+	SDL_WarpMouseInWindow(window, wmx, wmy);
 }
 
 KeyboardActionType translatekeyevent(SDL_Event* e)
@@ -91,57 +130,57 @@ KeyboardActionType translatekeyevent(SDL_Event* e)
 		case SDLK_KP_ENTER:
 		case SDLK_z:
 		case SDLK_COMMA:
-		case SDLK_KP0:
+		case SDLK_KP_0:
 			return KEYSTARTLINE;
 		break;
 
 		case SDLK_SPACE:
 		case SDLK_x:
 		case SDLK_PERIOD:
-		case SDLK_KP5:
+		case SDLK_KP_5:
 			return KEYSWITCHLINE;
 		break;
 	
 		case SDLK_LEFT:
 		case SDLK_h:
-		case SDLK_KP4:
+		case SDLK_KP_4:
 			return KEYMOVELEFT;
 		break;	
 
 		case SDLK_RIGHT:
 		case SDLK_l:
-		case SDLK_KP6:
+		case SDLK_KP_6:
 			return KEYMOVERIGHT;
 		break;	
 
 		case SDLK_UP:
 		case SDLK_k:
-		case SDLK_KP8:
+		case SDLK_KP_8:
 			return KEYMOVEUP;
 		break;	
 	
 		case SDLK_DOWN:
 		case SDLK_j:
-		case SDLK_KP2:
+		case SDLK_KP_2:
 			return KEYMOVEDOWN;
 		break;	
 		
-		case SDLK_KP7:
+		case SDLK_KP_7:
 		case SDLK_HOME:
 			return KEYMOVELEFTUP;
 		break;
 		
-		case SDLK_KP9:
+		case SDLK_KP_9:
 		case SDLK_PAGEUP:
 			return KEYMOVERIGHTUP;
 		break;
 		
-		case SDLK_KP1:
+		case SDLK_KP_1:
 		case SDLK_END:
 			return KEYMOVELEFTDOWN;
 		break;
 		
-		case SDLK_KP3:
+		case SDLK_KP_3:
 		case SDLK_PAGEDOWN:
 			return KEYMOVERIGHTDOWN;
 		break;
@@ -160,15 +199,12 @@ void alignmouse(SDL_Event* e)
 	switch(e->type)
 	{
 		case SDL_MOUSEMOTION:
-			e->motion.x -= (FULLWIDTH - WIDTH) / 2;
 			e->motion.y -= FULLTOPMARGIN;
-			e->motion.xrel -= (FULLWIDTH - WIDTH) / 2;
 			e->motion.yrel -= FULLTOPMARGIN;
 		break;
 		
 		case SDL_MOUSEBUTTONDOWN: // falls through
 		case SDL_MOUSEBUTTONUP:
-			e->button.x -= (FULLWIDTH - WIDTH) / 2;
 			e->button.y -= FULLTOPMARGIN;
 		break;		
 		

@@ -31,8 +31,8 @@
 
 extern int gettextwidth(int size, const char * text);
 extern int getletterwidth(int size, const char letter);
-extern void puttext(int x, int y, int size, Uint32 color, char * text);
-extern void sputtext(SDL_Surface* scr,int x, int y, int size, Uint32 color, char * text);
+extern void puttext(int x, int y, int size, Uint32 color, const char * text);
+extern void sputtext(SDL_Surface* scr,int x, int y, int size, Uint32 color, const char * text);
 extern void inittext();
 
 #endif /* TEXT_H */

@@ -22,8 +22,6 @@
 *
 */
 
-
-
 #include <SDL.h>
 #include "cursor.h"
 #include "icebreaker.h"
@@ -34,52 +32,6 @@ static SDL_Cursor* cursorarrow;
 static SDL_Cursor* cursorhorizontal;
 static SDL_Cursor* cursorvertical;
 static SDL_Cursor* cursorclick;
-
-
-/* XPM */
-static const char *cursorarrowxpm[] = {
-/* width height num_colors chars_per_pixel */
-"    32    32        3            1",
-/* colors */
-"X c #000000",
-". c #ffffff",
-"  c None",
-/* pixels */
-"X                               ",
-"XX                              ",
-"X.X                             ",
-"X..X                            ",
-"X...X                           ",
-"X....X                          ",
-"X.....X                         ",
-"X......X                        ",
-"X.......X                       ",
-"X........X                      ",
-"X.....XXXXX                     ",
-"X..X..X                         ",
-"X.X X..X                        ",
-"XX  X..X                        ",
-"X    X..X                       ",
-"     X..X                       ",
-"      X..X                      ",
-"      X..X                      ",
-"       XX                       ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"                                ",
-"0,0"
-};
-
 
 /* XPM */
 static const char *cursorhorizontalxpm[] = {
@@ -213,7 +165,6 @@ static const char *cursorclickxpm[] = {
 "15,15"
 };
 
-
 static SDL_Cursor* createcursor(const char *image[])
 {
 	int i, row, col;
@@ -228,7 +179,7 @@ static SDL_Cursor* createcursor(const char *image[])
 		{
 			if ( col % 8 ) 
 			{
-		        	data[i] <<= 1;
+				data[i] <<= 1;
 				mask[i] <<= 1;
 			} 
 			else
@@ -282,12 +233,11 @@ void setcursor(CursorType c)
 void initcursors(void)
 {
 	// fix -- add error checking
-	cursorarrow=createcursor(cursorarrowxpm);
+	cursorarrow=SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_ARROW);
 	cursorhorizontal=createcursor(cursorhorizontalxpm);
 	cursorvertical=createcursor(cursorverticalxpm);
 	cursorclick=createcursor(cursorclickxpm);
 }
-
 
 void quitcursors(void)
 {

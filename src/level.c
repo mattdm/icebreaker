@@ -377,15 +377,25 @@ LevelExitType playlevel(int level, long oldscore, ScoreSheet * levelscore)
 					break;
 				}
 			}
-			else if (event.type == SDL_ACTIVEEVENT && ((options.autopause == AUTOPAUSEON) || (event.active.state & SDL_APPACTIVE)))
-			{   
-				if (event.active.gain==0)
-				{ // iconified / lost focus
-					paused=true;
-				}
-				else // event.active.gain==1
-				{ // restored /got focus
-					paused=false;
+			else if(event.type == SDL_WINDOWEVENT)
+			{
+				if(options.autopause == AUTOPAUSEON)
+				{
+					switch(event.window.event)
+					{
+						case SDL_WINDOWEVENT_FOCUS_LOST:
+						case SDL_WINDOWEVENT_LEAVE:
+							// iconified / lost focus
+							paused=true;
+						break;
+						case SDL_WINDOWEVENT_FOCUS_GAINED:
+						case SDL_WINDOWEVENT_ENTER:
+							// restored / got focus
+							paused=false;
+						break;
+						default:
+						break;
+					}
 				}
 			}
 			// fix -- other events to handle?

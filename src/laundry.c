@@ -29,7 +29,14 @@
 #include "options.h"
 #include "fullscreen.h"
 
-static SDL_Rect laundrylist[MAXDIRTY];
+// FIX: this needs total rewrite, dirty rects are not feasible when we copy
+//      the whole surface (from cpu mem) to a texture (in gpu mem).
+//      SDL docs say we can still lock specific rects of a texture, but this
+//      would need to be timed against a "full" upload. not worth likely.
+//      suggestion:
+//      remove soil() everywhere and move clean()/updateall()
+//      as render() to icebreaker.c
+
 static int laundrycount;
 
 void initlaundry()
@@ -37,18 +44,14 @@ void initlaundry()
 	laundrycount=0;
 }
 
-
 void soil(SDL_Rect r)
 { // makes stuff dirty, of course.
-	if (laundrycount<MAXDIRTY) // it's good to have this check here, but
+	laundrycount++;
+	if (laundrycount>=MAXDIRTY) // it's good to have this check here, but
 	{                          // since this is the most-used function in
 	                           // the whole program, it might be worth removing
 	                           // for production builds...
-		laundrylist[laundrycount] = r;
-		laundrycount++;
-	}
-	else
-	{	
+
 		// fix -- we ought to at least fail gracefully.
 		// (clean whole screen, laundrylist)
 		// might be worth dynamically calculating the point at which
@@ -61,34 +64,36 @@ void soil(SDL_Rect r)
 
 void clean()
 {
-	int i;
-	if (gameflags.isfullscreen)
-	{
-		for( i = 0; i < laundrycount; i++)
-		{ // fix -- sucks to have to do a loop here, but not
-		  // easy to avoid.
-			laundrylist[i].x += (FULLWIDTH - WIDTH) / 2;
-			laundrylist[i].y += FULLTOPMARGIN;
-		}
-		SDL_UpdateRects(fullscreen, laundrycount, laundrylist);		
-	}
-	else
-	{
-		SDL_UpdateRects(screen, laundrycount, laundrylist);
-	}
-	laundrycount=0;
+	updateall();
 }
 
 void updateall()
 {
-	// FIX -- anything that needs to call this should be fixed to
-	// use the laundry list properly. then we can remove this
-	// function completely.
-	
+	SDL_Rect where = { 0, 0, WIDTH, HEIGHT };
+
+	SDL_Renderer* renderer = SDL_GetRenderer(window);
+	SDL_RenderClear(renderer);
+
 	if (gameflags.isfullscreen)
-		SDL_UpdateRect(fullscreen,0,0,0,0);
+	{
+		// first copy titlebar surface
+		where.h = FULLTOPMARGIN;
+		SDL_UpdateTexture(texture, &where, titlebar->pixels, titlebar->pitch);
+
+		// then copy screen surface with offset
+		where.h = HEIGHT;
+		where.y = FULLTOPMARGIN;
+		SDL_UpdateTexture(texture, &where, screen->pixels, screen->pitch);
+		SDL_RenderCopy(renderer, texture, NULL, NULL);
+	}
 	else
-		SDL_UpdateRect(screen,0,0,0,0);
-		
+	{
+		// copy screen surface
+		SDL_UpdateTexture(texture, &where, screen->pixels, screen->pitch);
+		SDL_RenderCopy(renderer, texture, &where, NULL);
+	}
+
+	SDL_RenderPresent(renderer);
+
 	laundrycount=0;
 }

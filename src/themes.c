@@ -542,7 +542,7 @@ SDL_Surface* loadsprite(char* themename, char* imagefile)
 		return NULL;
 	}
 
-	imageloadtemp2 = SDL_DisplayFormat(imageloadtemp1);
+	imageloadtemp2 = SDL_CreateRGBSurfaceWithFormat(0, imageloadtemp1->w, imageloadtemp1->h, 0, textureFormat);
 	if (imageloadtemp2==NULL)
 	{
 		fprintf(stderr, "Warning: couldn't convert %s to screen format.\n"
@@ -551,11 +551,12 @@ SDL_Surface* loadsprite(char* themename, char* imagefile)
 		imageloadtemp2 = imageloadtemp1;
 	}
 	else
-	{		
+	{
+		SDL_BlitSurface(imageloadtemp1, NULL, imageloadtemp2, NULL);
 		SDL_FreeSurface(imageloadtemp1);
 	}
 
-	if (SDL_SetColorKey(imageloadtemp2, SDL_SRCCOLORKEY, color.spritetransparent))
+	if (SDL_SetColorKey(imageloadtemp2, SDL_TRUE, color.spritetransparent))
 	{
 		if (themename!=NULL)
 		{

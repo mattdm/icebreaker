@@ -87,7 +87,7 @@ PopupReturnType popuplevelmenu()
 	menubuttonrect.w=CHARWIDTH*2*4+3;
 	menubuttonrect.h=CHARHEIGHT*2+3;
 
-	levelmenusave = SDL_CreateRGBSurface(SDL_SWSURFACE,menurect.w,menurect.h,screen->format->BitsPerPixel,0,0,0,0);
+	levelmenusave = SDL_CreateRGBSurfaceWithFormat(0, menurect.w, menurect.h, 0, textureFormat);
 	SDL_BlitSurface(screen, &menurect, levelmenusave, NULL);
 
 	rc=menuhandler(menurect, MAINMENULENGTH, mainmenu, mainmenufunctions, 0);
@@ -220,7 +220,7 @@ PopupReturnType popupoptionsmenu()
 	menurect.x=BORDERRIGHT-menurect.w+10;
 	menurect.y=BORDERBOTTOM-menurect.h+9-((CHARHEIGHT*2+4)*4)-2;
 
-	optionsmenusave = SDL_CreateRGBSurface(SDL_SWSURFACE,menurect.w,menurect.h,screen->format->BitsPerPixel,0,0,0,0);
+	optionsmenusave = SDL_CreateRGBSurfaceWithFormat(0, menurect.w, menurect.h, 0, textureFormat);
 	SDL_BlitSurface(screen, &menurect, optionsmenusave, NULL);
 
 	rc=menuhandler(menurect, OPTIONSMENULENGTH, optionsmenu, optionsmenufunctions, 84);
@@ -609,8 +609,6 @@ PopupReturnType menuhandler(SDL_Rect menurect, int menulength, char ** menuitems
 	int i;
 	int tmpx, tmpy;
 
-	SDL_EnableKeyRepeat(500,90);
-	
 	insiderect.w=menurect.w-2;
 	insiderect.h=menurect.h-2;
 	insiderect.x=menurect.x+1;
@@ -825,7 +823,6 @@ PopupReturnType menuhandler(SDL_Rect menurect, int menulength, char ** menuitems
 	event.type = SDL_MOUSEMOTION;
 	SDL_PushEvent(&event);
 
-	SDL_EnableKeyRepeat(0,0);
 	return(rc);
 }
 

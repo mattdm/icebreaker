@@ -34,19 +34,20 @@
 
 void drawtitlebar(const char *title)
 {
-	SDL_Rect titlebar;
+	SDL_Rect barRect;
 	
 	if (gameflags.isfullscreen)
 	{
-		titlebar.h=CHARHEIGHT*CAPTIONSIZE+TITLEBORDER*2;
-		titlebar.w=WIDTH; // gettextwidth(CAPTIONSIZE,title)+TITLEBORDER*2;
-		titlebar.x=(FULLWIDTH - WIDTH)/2;
-		titlebar.y=FULLTOPMARGIN - titlebar.h - TITLEBORDER*3;
+		barRect.h=CHARHEIGHT*CAPTIONSIZE+TITLEBORDER*2;
+		barRect.w=WIDTH; // gettextwidth(CAPTIONSIZE,title)+TITLEBORDER*2;
+		barRect.x=0;
+		barRect.y=(FULLTOPMARGIN - barRect.h) / 2;
 		
-		SDL_FillRect(fullscreen,&titlebar,SDL_MapRGB(screen->format,0,0,0));
-		sputtext(fullscreen,titlebar.x+TITLEBORDER, titlebar.y+TITLEBORDER, CAPTIONSIZE,SDL_MapRGB(screen->format,192,192,192),(char*)title);
-		soil(titlebar);
+		SDL_FillRect(titlebar,NULL,SDL_MapRGB(screen->format, 0, 0, 0));
+		sputtext(titlebar, barRect.x+TITLEBORDER, barRect.y+TITLEBORDER,
+			CAPTIONSIZE, SDL_MapRGB(screen->format,192,192,192), title);
+		soil(barRect);
 	}
 	
-	SDL_WM_SetCaption(title,"IceBreaker");
+	SDL_SetWindowTitle(window, title);
 }

@@ -223,13 +223,9 @@ int createpenguinbgsave(Penguin* p)
 {	
 	SDL_Surface* tmpsurface;	
 		
-	tmpsurface = SDL_CreateRGBSurface(SDL_SWSURFACE,p->geom.w,p->geom.h,screen->format->BitsPerPixel,0,0,0,0);
+	tmpsurface = SDL_CreateRGBSurfaceWithFormat(0, p->geom.w, p->geom.h, 0, textureFormat);
 	// fix -- add error checking
-	p->bgsave = SDL_DisplayFormat(tmpsurface);
-	if (p->bgsave==NULL)
-		p->bgsave=tmpsurface;
-	else
-		SDL_FreeSurface(tmpsurface);
+	p->bgsave=tmpsurface;
 
 	return 0;
 }

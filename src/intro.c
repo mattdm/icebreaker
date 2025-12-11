@@ -249,6 +249,9 @@ int intro(void)
 					// an issue in the game, as lines aways stop on cell boundaries, but
 					// sometimes shows up in the intro. this is a kludge
 					// which should fix it.
+					//
+					// FIX: however, there is an error in the calculation,
+					//      since address sanitizer complains here
 					else if (((x-BORDERLEFT) % BLOCKWIDTH)==0 && ((y-BORDERTOP) % BLOCKHEIGHT)==0)
 					{
 						if (grid[x+BLOCKWIDTH-1][y+BLOCKHEIGHT-1]==' ')
@@ -597,7 +600,7 @@ SDL_Surface* createscoresurface()
 	len += (HISCORENUM+1) * EXTRASCROLLSCORESPACE;
 
 	//alloc surface
-	tmpsurface = SDL_CreateRGBSurface(SDL_SWSURFACE,len,CHARHEIGHT*2,VIDEODEPTH,0,0,0,0);
+	tmpsurface = SDL_CreateRGBSurfaceWithFormat(0, len, CHARHEIGHT*2, 0, textureFormat);
 
 	// fill surface
 	SDL_FillRect(tmpsurface,NULL,color.background);
