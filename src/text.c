@@ -79,12 +79,12 @@ int getletterwidth(int size, const char letter)
 	return width;
 }
 
-void puttext(int x, int y, int size, Uint32 color, char * text)
+void puttext(int x, int y, int size, Uint32 color, const char * text)
 {
 	sputtext(screen,x,y,size,color,text);
 }
 
-void sputtext(SDL_Surface* scr,int x, int y, int size, Uint32 color, char * text)
+void sputtext(SDL_Surface* scr,int x, int y, int size, Uint32 color, const char * text)
 {
 
 	SDL_Rect tmprect;

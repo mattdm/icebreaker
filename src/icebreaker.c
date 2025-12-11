@@ -30,7 +30,6 @@
 #endif
 #include <string.h>
 #include <sys/types.h>
-              
 
 #include "icebreaker.h"
 #include "penguin.h"
@@ -53,13 +52,17 @@
 #include "misc.h"
 
 // global
-SDL_Surface* screen;
-SDL_Surface* fullscreen;
+SDL_Window* window = NULL;
+SDL_Renderer* renderer = NULL;
+SDL_Texture* texture = NULL;
+SDL_PixelFormatEnum textureFormat = SDL_PIXELFORMAT_UNKNOWN;
+SDL_Surface* screen = NULL;
+SDL_Surface* titlebar = NULL;
 
 char username[50]; // FIX -- move this into the options struct?
 char homedir[255];
 
-SDL_Surface * penguinicon;
+SDL_Surface * penguinicon = NULL;
 
 // functions
 
@@ -72,7 +75,9 @@ int setup(void)
 {
 	struct passwd * userinfo;
 	int newuser=false;
-	
+	SDL_RendererInfo rendererInfo = {0};
+	int i;
+
 	srandom(time(NULL)+getpid());	
 	
 	//stupid buffers
@@ -90,6 +95,7 @@ int setup(void)
 	else if (commandline.fullscreen==FULLSCREENON && options.fullscreen==FULLSCREENOFF)
 		options.fullscreen=FULLSCREENON;
 
+	SDL_SetHint(SDL_HINT_APP_NAME, "IceBreaker");
 
 	if (SDL_Init(SDL_INIT_VIDEO))
 	{
@@ -99,35 +105,63 @@ int setup(void)
 		exit(1);
 	}
 	
-	
 	atexit(cleanup);
 
+	window = SDL_CreateWindow("IceBreaker", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+		WIDTH, HEIGHT, SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI);
+	renderer = SDL_CreateRenderer(window, -1, 0);
 
-	penguinicon = SDL_LoadBMP(DATAPREFIX "/" PENGUINICONFILE);
-	if (penguinicon==NULL) fprintf(stderr, "Icon not loaded!\n\n*** IceBreaker probably wasn't installed properly. ***\n\n");
-	SDL_WM_SetIcon(penguinicon,NULL);
-	
-	if (options.fullscreen==FULLSCREENOFF)
+	if (window == NULL || renderer == NULL)
 	{
-		// gotta do this right away or else we risk getting an ugly "SDL_App"
-		// in the titlebar for a few milliseconds -- can't have that!
-		SDL_WM_SetCaption("IceBreaker","IceBreaker");
-		screen = SDL_SetVideoMode(WIDTH, HEIGHT, VIDEODEPTH, SDL_SWSURFACE);
-
-	}
-	else
-	{
-		screen = NULL;
-		makefullscreen();
-	}
-
-	if (screen == NULL)
-	{
-		fprintf(stderr, "Help! Couldn't get a window.\n"
-		                "SDL error: " 
+		fprintf(stderr, "Help! Couldn't get a window/renderer.\n"
+		                "SDL error: "
 		                "%s\n\n", SDL_GetError());
 		exit(1);
 	}
+
+	// FIX: nearest is more sharp, looks good with integer scaling, but linear/best
+	//      is better with float scaling. make this configurable in menu?
+	//      currently only possible with env var:
+	//        export SDL_RENDER_SCALE_QUALITY="best"
+	//      if env var is set, do not force it
+	if(SDL_GetHint(SDL_HINT_RENDER_SCALE_QUALITY) == NULL)
+	{
+		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
+		SDL_RenderSetIntegerScale(renderer, true);
+	}
+	SDL_RenderSetLogicalSize(renderer, WIDTH, HEIGHT);
+
+	// Look for the best format meeting our requirements
+	// Nowadays every renderer should tell us it prefers a 32 bit format
+	SDL_GetRendererInfo(renderer, &rendererInfo);
+	for(i = 0; i < rendererInfo.num_texture_formats; i++)
+	{
+		if(SDL_BITSPERPIXEL(rendererInfo.texture_formats[i]) >= VIDEODEPTH)
+		{
+			textureFormat = rendererInfo.texture_formats[i];
+			break;
+		}
+	}
+
+	if(textureFormat == SDL_PIXELFORMAT_UNKNOWN)
+	{
+		fprintf(stderr, "Couldn't get a valid texture format.\n"
+		                "SDL error: "
+		                "%s\n\n", SDL_GetError());
+		exit(1);
+	}
+
+	texture = SDL_CreateTexture(renderer, textureFormat, SDL_TEXTUREACCESS_STREAMING,
+		WIDTH, FULLHEIGHT);
+	// Query the final format, because it might be different (for easier conversion)
+	SDL_QueryTexture(texture, &textureFormat, NULL, NULL, NULL);
+
+	screen = SDL_CreateRGBSurfaceWithFormat(0, WIDTH, HEIGHT, 0, textureFormat);
+	titlebar = SDL_CreateRGBSurfaceWithFormat(0, WIDTH, FULLTOPMARGIN, 0, textureFormat);
+
+	penguinicon = SDL_LoadBMP(DATAPREFIX "/" PENGUINICONFILE);
+	if (penguinicon==NULL) fprintf(stderr, "Icon not loaded!\n\n*** IceBreaker probably wasn't installed properly. ***\n\n");
+	else SDL_SetWindowIcon(window, penguinicon);
 
 	initsound();
 
@@ -142,6 +176,11 @@ int setup(void)
 	else
 		settheme(options.theme);
 
+	if (options.fullscreen!=FULLSCREENOFF)
+	{
+		makefullscreen();
+	}
+
 	return newuser;
 }
 
@@ -150,6 +189,14 @@ void cleanup()
 	quitgrid();
 	quitsound();
 	quitcursors();
+
+	SDL_FreeSurface(penguinicon);
+	SDL_FreeSurface(titlebar);
+	SDL_FreeSurface(screen);
+	SDL_DestroyTexture(texture);
+	SDL_DestroyRenderer(renderer);
+	SDL_DestroyWindow(window);
+
 	SDL_Quit();
 	writeoptions();
 	writedelayedhiscores();

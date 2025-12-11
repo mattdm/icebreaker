@@ -44,7 +44,7 @@ static long rcount;
 int initgrid()
 {
 	// fix -- add error checking	
-	gridsave = SDL_CreateRGBSurface(SDL_SWSURFACE,WIDTH,HEIGHT,screen->format->BitsPerPixel,0,0,0,0);
+	gridsave = SDL_CreateRGBSurfaceWithFormat(0, WIDTH, HEIGHT, 0, textureFormat);
 	return 0;
 }
 

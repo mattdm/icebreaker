@@ -67,7 +67,7 @@ static struct flock lockstr;	// used by fcntl
 # define DELAY          	INTERVAL
 # define LOCK_SYSCALL(a)   	{memset(&lockstr,0,sizeof(lockstr));lockstr.l_type = F_WRLCK;sysret = fcntl(a, F_SETLK , &lockstr);}
 # define UNLOCK_SYSCALL(a)      {memset(&lockstr,0,sizeof(lockstr));lockstr.l_type = F_UNLCK;sysret = fcntl(a, F_SETLK , &lockstr);}
-# define OPEN_SYSCALL(a)	open(a,O_RDWR)
+# define OPEN_SYSCALL(a)	open(a,O_RDWR|O_CREAT,0644)
 # define CLOSE_SYSCALL(a)	close(a)
 # define SLEEP_SYSCALL()	sleep(DELAY)
 # define BAD_VALUE 		-1

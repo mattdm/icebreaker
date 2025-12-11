@@ -26,8 +26,11 @@
 // fix -- move this file to "icebreaker.h", after moving that stuff
 // to config.h
 
+extern SDL_Window* window;
+extern SDL_Texture* texture;
+extern SDL_PixelFormatEnum textureFormat;
 extern SDL_Surface* screen;
-extern SDL_Surface* fullscreen;
+extern SDL_Surface* titlebar;
 
 extern char username[50];
 extern char homedir[255];

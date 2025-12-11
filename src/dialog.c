@@ -97,10 +97,6 @@ PopupReturnType gethighusername(int highest)
 	updateall();  // fix -- is this really needed? we should soil() the
 	              // above rectangles instead, i  think
 
-
-	SDL_EnableUNICODE(1);
-	SDL_EnableKeyRepeat(500,90);
-	
 	clean();
 	do
 	{
@@ -217,9 +213,9 @@ PopupReturnType gethighusername(int highest)
 					username[0]='\0'; // null out username
 					clearname=false;
 				}
-				else if ((event.key.keysym.unicode & 0xFF80) == 0) // make sure it's ascii
+				else // FIX: make sure it's ascii
 				{
-					keypressed=event.key.keysym.unicode & 0x7F;
+					keypressed=event.key.keysym.sym;
 					if (keypressed==32) keypressed=95;
 					if (keypressed>32 && keypressed<127)
 					{
@@ -244,14 +240,13 @@ PopupReturnType gethighusername(int highest)
 				puttext(namerect.x+4,namerect.y+5,4,color.textentrytext,username);
 				soil(namerect);	
 			}
+			// FIX: support SDL_TEXTINPUT events
 		}
 		clean();
 	} while (!done);
 
 	// because the game is over, restore of background is unnecessary
 	
-	SDL_EnableKeyRepeat(0,0);
-	SDL_EnableUNICODE(0);
 	return(rc);
 }
 
@@ -274,7 +269,7 @@ PopupReturnType popuphighscores()
 	borderrect.x=scorelistrect.x-1;
 	borderrect.y=scorelistrect.y-1;
 
-	scorelistsave = SDL_CreateRGBSurface(SDL_SWSURFACE,borderrect.w,borderrect.h,screen->format->BitsPerPixel,0,0,0,0);
+	scorelistsave = SDL_CreateRGBSurfaceWithFormat(0, borderrect.w, borderrect.h, 0, textureFormat);
 	SDL_BlitSurface(screen, &borderrect, scorelistsave, NULL);
 
 	SDL_FillRect(screen,&borderrect,color.gridline);
@@ -362,7 +357,7 @@ PopupReturnType popuphelp()
 	borderrect.x=helprect.x-1;
 	borderrect.y=helprect.y-1;
 
-	helpsave = SDL_CreateRGBSurface(SDL_SWSURFACE,borderrect.w,borderrect.h,screen->format->BitsPerPixel,0,0,0,0);
+	helpsave = SDL_CreateRGBSurfaceWithFormat(0, borderrect.w, borderrect.h, 0, textureFormat);
 	SDL_BlitSurface(screen, &borderrect, helpsave, NULL);
 
 	SDL_FillRect(screen,&borderrect,color.gridline);
@@ -455,7 +450,7 @@ PopupReturnType yesnodialog(char* text1, char* text2, char* text3)
 	tmprect.y=(HEIGHT/2)-(tmprect.h/2);
 	
 	// fix -- error checking if this fails
-	bgsave = SDL_CreateRGBSurface(SDL_SWSURFACE,tmprect.w,tmprect.h,screen->format->BitsPerPixel,0,0,0,0);
+	bgsave = SDL_CreateRGBSurfaceWithFormat(0, tmprect.w, tmprect.h, 0, textureFormat);
 	SDL_BlitSurface(screen, &tmprect, bgsave, NULL);
 
 	SDL_FillRect(screen,&tmprect,color.gridline);

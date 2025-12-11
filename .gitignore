@@ -5,4 +5,5 @@ icebreaker.6
 *.exe
 *.nsi
 *.rpm
-*.[od]
+build/
+build-*/

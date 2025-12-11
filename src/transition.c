@@ -155,7 +155,7 @@ int scrolltext(char * firsttext, SDL_Rect* firstrect, Uint32 firstcolor, char * 
 	int done=false;
 	SDL_Event event;
 	
-	SDL_Surface * bgsave=SDL_CreateRGBSurface(SDL_SWSURFACE,WIDTH,HEIGHT,screen->format->BitsPerPixel,0,0,0,0);
+	SDL_Surface * bgsave=SDL_CreateRGBSurfaceWithFormat(0, WIDTH, HEIGHT, 0, textureFormat);
 
 	// get background
 	SDL_BlitSurface(screen, NULL, bgsave, NULL);
