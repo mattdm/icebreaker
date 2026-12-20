@@ -106,7 +106,7 @@ int intro(void)
 
 	SDL_Rect labelrect;
 	SDL_Rect scrollrect;
-#ifdef DEVELRELEASE
+#if DEVELRELEASE
 	SDL_Rect develdisclaimerrect;
 #endif
 	
@@ -121,7 +121,7 @@ int intro(void)
 
 	setupintro();
 	
-#ifdef DEVELRELEASE
+#if DEVELRELEASE
 	develdisclaimerrect.x=BORDERLEFT-3;
 	develdisclaimerrect.y=MARGINTOP+PLAYHEIGHT+CHARHEIGHT*2;
 	develdisclaimerrect.h=CHARHEIGHT*3;
@@ -143,7 +143,7 @@ int intro(void)
 	puttext(labelrect.x,labelrect.y,2,color.normaltext,"HIGH SCORES:");
 	soil(labelrect);
 
-#ifdef DEVELRELEASE
+#if DEVELRELEASE
 	puttext(develdisclaimerrect.x,develdisclaimerrect.y,1,color.copyrighttext,"This is a development (beta) release meant for bug-testing only. Please check");
 	puttext(develdisclaimerrect.x+3,develdisclaimerrect.y+CHARHEIGHT*1.5,1,color.copyrighttext,"<http://www.mattdm.org/icebreaker/> for the latest stable release. Thanks!");
 	soil(develdisclaimerrect);
